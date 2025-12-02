@@ -2,17 +2,19 @@
 #include <ctime>
 #include <cmath>
 #include "glutPlotter.h"
+#include "gauss.h"
 
 std::vector<point2d> ptsSet;
 std::vector<point2d> ptsSetMNK;
 std::vector<point2d> ptsSetMNKLine;
 
+//global settings
 int mnkMode = 1; //0 - lin, 1 - parab
+int maxErrVal = 9001;
+bool useGauss = true;
 
 double a = 0, b = 0, c = 0;
 double ca = 0, cb = 0, cc = 0;
-
-int maxErrVal = 9001;
 
 void calcLinearMNKCoeffs(const std::vector<point2d> &dSet, double &a, double &b)
 {
@@ -82,6 +84,63 @@ void calcParabMNKCoeffs(const std::vector<point2d> &dSet, double &a, double &b, 
 		(pow(sx2,3)-2*sx2*sx3*sx-n*sx4*sx2+n*pow(sx3,2)+sx4*pow(sx,2));
 }
 
+
+void calcParabMNKCoeffsMatrix(const std::vector<point2d> &dSet, double &a, double &b, double &c)
+{
+
+	//y = ax^2 + bx + c
+	int n = dSet.size();
+	double sx = 0;
+	double sy = 0;
+	double sxy = 0;
+	double sx2 = 0;
+	double sx3 = 0;
+	double sx4 = 0;
+	double sx2y = 0;
+
+	//get sums
+	for (int i = 0; i < n; i++)
+	{
+		sx += dSet[i].x;
+		sy += dSet[i].y;
+		sxy += (dSet[i].x * dSet[i].y);
+		sx2 += pow(dSet[i].x, 2);
+		sx3 += pow(dSet[i].x, 3);
+		sx4 += pow(dSet[i].x, 4);
+		sx2y += (pow(dSet[i].x, 2) * dSet[i].y);
+	}
+
+	//alternatively, make a matrix setup from the source data
+
+	/*
+
+	a * (2 * sx4) + b * (2 * sx3) + c * (2 * sx2) = 2 * sx2y
+	a * (2 * sx3) + b * (2 * sx2) + c * (2 * sx) = 2 * sxy
+	a * (2 * sx2) + b * (2 * sx) + c * (2 * n) = 2 * sy
+
+	*/
+
+	//make equation matrix
+	vMatrix sysEq =
+	{
+		{2 * sx4, 2 * sx3, 2 * sx2, 2 * sx2y},
+		{2 * sx3, 2 * sx2, 2 * sx, 2 * sxy},
+		{2 * sx2, 2 * sx, static_cast<double>(2 * n), 2 * sy}
+	};
+
+	std::vector<double> roots = {};
+
+	gaussSolve(sysEq, roots);
+
+	if (roots.size() >= 3)
+	{
+		a = roots[0];
+		b = roots[1];
+		c = roots[2];
+	}
+}
+
+
 void calcParabMNKPts(const std::vector<point2d> &dSet, double a, double b, double c, std::vector<point2d> &dSetMNK)
 {
 	dSetMNK.clear();
@@ -130,7 +189,17 @@ int main(int argc, char** argv)
 		calcLinearMNKCoeffs(ptsSetMNK, ca, cb);
 		break;
 	case 1:
-		calcParabMNKCoeffs(ptsSetMNK, ca, cb, cc);
+		if (!useGauss)
+		{
+			calcParabMNKCoeffs(ptsSetMNK, ca, cb, cc);			
+		}
+		else
+		{
+			calcParabMNKCoeffsMatrix(ptsSetMNK, ca, cb, cc);
+			std::cout << "a = " << a << "\n";
+			std::cout << "b = " << b << "\n";
+			std::cout << "c = " << c << "\n";
+		}
 		break;
 	}
 

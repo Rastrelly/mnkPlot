@@ -163,10 +163,12 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="gauss.cpp" />
     <ClCompile Include="glutPlotter.cpp" />
     <ClCompile Include="mnkPlot.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="gauss.h" />
     <ClInclude Include="glutPlotter.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
