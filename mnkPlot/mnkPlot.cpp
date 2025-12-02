@@ -127,10 +127,10 @@ int main(int argc, char** argv)
 	{
 	default:
 	case 0:
-		calcLinearMNKCoeffs(ptsSet, ca, cb);
+		calcLinearMNKCoeffs(ptsSetMNK, ca, cb);
 		break;
 	case 1:
-		calcParabMNKCoeffs(ptsSet, ca, cb, cc);
+		calcParabMNKCoeffs(ptsSetMNK, ca, cb, cc);
 		break;
 	}
 
