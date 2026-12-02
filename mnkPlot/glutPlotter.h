@@ -1,8 +1,7 @@
 #pragma once
 #include <vector>
+#include "mnkSolver.h"
 #include <GL/freeglut.h>
-
-struct point2d { double x, y; };
 
 void assignChart(std::vector<point2d> chrt);
 void assignMNKPoints(std::vector<point2d> pts);
